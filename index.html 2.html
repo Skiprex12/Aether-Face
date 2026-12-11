@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050b14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Aether">
+  <title>Aether • Living Face</title>
+  <style>
+    :root { color-scheme: dark; --cyan:#43caff; --glow:rgba(45,190,255,.55); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#050b14; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    body { color:#d9f6ff; }
+    #app {
+      position:relative; width:100%; height:100%; min-height:100svh;
+      display:flex; flex-direction:column; padding:
+      max(22px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom));
+      background:radial-gradient(ellipse at 50% 47%, #0b1b2c 0%, #07111e 43%, #030810 100%);
+    }
+    header { text-align:center; letter-spacing:.32em; font-size:11px; font-weight:800; color:#6f9fb8; padding:10px 0; }
+    #faceArea { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; position:relative; cursor:pointer; }
+    .face { width:min(78vw,430px); height:min(54vw,290px); display:flex; align-items:center; justify-content:center; gap:clamp(42px,13vw,90px); position:relative; }
+    .eye {
+      width:clamp(76px,17vw,118px); height:clamp(112px,25vw,166px);
+      background:linear-gradient(145deg,#56d7ff,#20aef4 70%);
+      border:4px solid rgba(173,239,255,.92); border-radius:50%;
+      box-shadow:0 0 8px #8beaff,0 0 24px var(--glow),0 0 58px rgba(30,155,255,.24);
+      transform-origin:center; transition:height .22s ease, transform .22s ease, border-radius .22s ease, filter .22s ease;
+      position:relative; overflow:hidden;
+    }
+    .eye::after { content:""; position:absolute; inset:8% 15% auto; height:24%; border-radius:50%; background:rgba(255,255,255,.15); filter:blur(9px); }
+    .face.blink .eye { height:8px; border-radius:50%; }
+    .face.sleepy .eye { height:72px; border-radius:48% 48% 42% 42%; }
+    .face.sad .eye { transform:rotate(9deg) scaleY(.88); filter:saturate(.78); }
+    .face.angry .eye { height:100px; border-radius:24% 24% 48% 48%; transform:rotate(-7deg); }
+    .face.shy .eye { transform:scale(.86,.92); filter:brightness(.92); }
+    .face.surprised .eye { height:clamp(125px,28vw,184px); transform:scaleX(.9); }
+    .face.excited .eye { transform:scale(1.08); filter:brightness(1.13); }
+    .face.listening .eye { animation:listen 1.1s ease-in-out infinite alternate; }
+    .face.thinking .eye:first-child { transform:translateY(-8px) scale(.94); }
+    .face.thinking .eye:last-child { transform:translateY(8px) scale(.94); }
+    .face.speaking .eye { animation:speak  .55s ease-in-out infinite alternate; }
+    @keyframes listen { from{transform:scaleY(.95)} to{transform:scaleY(1.04)} }
+    @keyframes speak { from{transform:scaleY(.92)} to{transform:scaleY(1.05)} }
+    #hint { text-align:center; color:#82a9bd; font-size:12px; letter-spacing:.14em; font-weight:700; padding:12px 0 22px; }
+    #status { color:#55cfff; }
+    .panel { border-top:1px solid rgba(70,180,230,.24); padding-top:16px; }
+    .label { color:#6fa8c2; font-size:11px; font-weight:900; letter-spacing:.24em; margin:0 0 12px 3px; }
+    .buttons { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    button {
+      min-height:46px; border-radius:15px; border:1px solid #25445b;
+      background:rgba(14,34,52,.88); color:#d9f6ff; font-size:13px; font-weight:750;
+      padding:8px 4px; cursor:pointer;
+    }
+    button.active { background:#123d59; border:1.5px solid #48cfff; box-shadow:0 0 14px rgba(40,185,255,.18); }
+    .secondary { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+    .secondary button { min-height:40px; font-size:12px; color:#a9d8ea; }
+    #autoBtn { width:100%; margin-top:10px; min-height:40px; background:transparent; }
+    #autoBtn.active { border-color:#3ac5ff; color:#54d5ff; }
+    @media (max-height:650px) {
+      header { padding:3px 0; }
+      .face { height: min(43vh,230px); }
+      .eye { height:clamp(82px,19vh,130px); }
+      #hint { padding:5px 0 10px; }
+      button { min-height:39px; }
+      .panel { padding-top:10px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>AETHER • LIVING FACE • V0.4</header>
+  <main id="faceArea" aria-label="Aether's animated eyes" role="button" tabindex="0" title="Tap to cycle expressions">
+    <div class="face" id="face">
+      <div class="eye"></div><div class="eye"></div>
+    </div>
+  </main>
+  <div id="hint"><span id="status">HAPPY</span> · tap the face to cycle expressions</div>
+  <section class="panel">
+    <div class="label">CHOOSE EXPRESSION</div>
+    <div class="buttons" id="expressions">
+      <button class="active" data-expression="happy">Happy</button>
+      <button data-expression="normal">Normal</button>
+      <button data-expression="surprised">Surprised</button>
+      <button data-expression="sleepy">Sleepy</button>
+      <button data-expression="sad">Sad</button>
+      <button data-expression="angry">Angry</button>
+      <button data-expression="shy">Shy</button>
+      <button data-expression="excited">Excited</button>
+    </div>
+    <div class="label" style="margin-top:16px">AI STATES · DEMO</div>
+    <div class="secondary">
+      <button data-state="listening">Listening</button>
+      <button data-state="thinking">Thinking</button>
+      <button data-state="speaking">Speaking</button>
+    </div>
+    <button id="autoBtn" class="active">AUTO BLINK: ON</button>
+  </section>
+</div>
+<script>
+(() => {
+  const face = document.getElementById('face');
+  const status = document.getElementById('status');
+  const expressionButtons = [...document.querySelectorAll('[data-expression]')];
+  const stateButtons = [...document.querySelectorAll('[data-state]')];
+  const autoBtn = document.getElementById('autoBtn');
+  const area = document.getElementById('faceArea');
+  const expressions = ['happy','normal','surprised','sleepy','sad','angry','shy','excited'];
+  let current = 'happy', auto = true, timer = null, state = '';
+  function setExpression(name) {
+    current = name; state = '';
+    face.className = 'face ' + name;
+    status.textContent = name.toUpperCase();
+    expressionButtons.forEach(b => b.classList.toggle('active', b.dataset.expression === name));
+    stateButtons.forEach(b => b.classList.remove('active'));
+  }
+  function setState(name) {
+    state = name; face.className = 'face ' + name;
+    status.textContent = name.toUpperCase();
+    stateButtons.forEach(b => b.classList.toggle('active', b.dataset.state === name));
+    expressionButtons.forEach(b => b.classList.remove('active'));
+  }
+  expressionButtons.forEach(b => b.addEventListener('click', () => setExpression(b.dataset.expression)));
+  stateButtons.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+  function blink() {
+    if (!auto || state) return;
+    face.classList.add('blink');
+    setTimeout(() => face.classList.remove('blink'), 150);
+  }
+  function scheduleBlink() {
+    clearInterval(timer);
+    timer = setInterval(blink, 3200 + Math.random()*1800);
+  }
+  autoBtn.addEventListener('click', () => {
+    auto = !auto; autoBtn.classList.toggle('active', auto);
+    autoBtn.textContent = 'AUTO BLINK: ' + (auto ? 'ON' : 'OFF');
+    if (auto) scheduleBlink(); else { clearInterval(timer); face.classList.remove('blink'); }
+  });
+  function cycle() {
+    const i = expressions.indexOf(current);
+    setExpression(expressions[(i+1) % expressions.length]);
+  }
+  area.addEventListener('click', cycle);
+  area.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(); } });
+  scheduleBlink();
+})();
+</script>
+</body>
+</html>
